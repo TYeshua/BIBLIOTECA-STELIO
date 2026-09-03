@@ -1,86 +1,81 @@
 import React, { useState } from 'react';
-import { ShoppingCart, ExternalLink, BookOpen } from 'lucide-react';
-import type { Book } from '../data/booksData';
+import { MessageCircle, ArrowRight } from 'lucide-react';
+import { bookWhatsappUrl, type Book } from '../data/booksData';
 
 interface BookCardProps {
   book: Book;
+  index?: number;
 }
 
-export const BookCard: React.FC<BookCardProps> = ({ book }) => {
-    const [isExpanded, setIsExpanded] = useState(false);
-  const isLongDescription = book.description.length > 200;
-
-  const toggleDescription = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsExpanded(!isExpanded);
-  };
+export const BookCard: React.FC<BookCardProps> = ({ book, index = 0 }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const isLong = book.description.length > 240;
+  const hasPrice = !book.pricePhysical.includes('--');
+  const orderUrl = bookWhatsappUrl(book.title);
 
   return (
-    <div 
-      className="group w-full text-left bg-white rounded-xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 border border-gray-100 flex flex-col h-full relative"
-    >
-      <div className="relative overflow-hidden aspect-[2/3] bg-gray-100">
-        <img 
-          src={book.coverUrl} 
-          alt={book.title}
-          className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+    <article className="group grid grid-cols-[4rem_minmax(0,1fr)] gap-5 border-t border-ink/15 py-9 md:grid-cols-[7rem_minmax(0,1fr)] md:gap-8">
+      <a
+        href={orderUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block self-start"
+      >
+        <img
+          src={book.coverUrl}
+          alt={`Capa de ${book.title}`}
+          className="w-full rounded-[2px] border border-ink/10 shadow-[0.3rem_0.3rem_0_rgba(38,32,26,0.10)] transition-transform duration-300 group-hover:-translate-y-0.5"
         />
-        
-        {/* Overlay on hover */}
-        <a 
-          href={book.amazonUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="absolute inset-0 bg-primary/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm"
-        >
-          <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 flex flex-col items-center gap-2 text-white">
-            <ShoppingCart className="w-12 h-12 mb-2" />
-            <span className="font-serif text-xl font-medium">Ver na Amazon</span>
-          </div>
-        </a>
-      </div>
-      
-      <div className="p-6 flex flex-col flex-grow">
-        <h3 className="text-xl font-serif font-bold text-primary mb-2 line-clamp-2 group-hover:text-accent transition-colors">
+      </a>
+
+      <div>
+        <div className="flex items-baseline gap-3">
+          <span className="ref">{String(index + 1).padStart(2, '0')}</span>
+          <span className="rail text-ink-soft/70">{book.format}</span>
+        </div>
+
+        <h3 className="mt-2 text-2xl text-ink transition-colors group-hover:text-oxblood">
           {book.title}
         </h3>
-        <p className={`text-text/70 text-justify text-sm mb-2 ${isExpanded ? '' : 'line-clamp-3'} flex-grow transition-all duration-300`}>
+
+        <p
+          className={`mt-3 max-w-[62ch] text-[0.98rem] text-ink-soft ${
+            isExpanded ? '' : 'line-clamp-3'
+          }`}
+        >
           {book.description}
         </p>
-        
-        {isLongDescription && (
-          <button 
-            onClick={toggleDescription}
-            className="text-primary text-sm font-bold hover:text-accent transition-colors mb-4 self-start focus:outline-none"
+
+        {isLong && (
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="mt-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-gilt hover:text-oxblood transition-colors"
           >
-            {isExpanded ? 'Ler menos' : 'Ler mais'}
+            {isExpanded ? '— Recolher' : '+ Continuar lendo'}
           </button>
         )}
-        
-        <div className="mt-auto pt-4 border-t border-gray-100 w-full flex flex-col gap-3">
-            <a 
-              href={book.amazonUrl}
+
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href={orderUrl} target="_blank" rel="noopener noreferrer" className="lnk">
+            <MessageCircle className="w-3.5 h-3.5" /> Pedir pelo WhatsApp
+          </a>
+          {book.samplePdfUrl && (
+            <a
+              href={book.samplePdfUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3 bg-primary text-white rounded-lg font-medium flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors"
+              className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-ink-soft hover:text-oxblood transition-colors inline-flex items-center gap-1.5"
             >
-              <span>Ver na Amazon</span>
-              <ExternalLink className="w-4 h-4" />
+              Trecho <ArrowRight className="w-3 h-3" />
             </a>
-            
-            {book.samplePdfUrl && (
-              <a 
-                href={book.samplePdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-center text-sm text-text/60 hover:text-primary transition-colors flex items-center justify-center gap-1"
-              >
-                <BookOpen className="w-3 h-3" />
-                Ler trecho
-              </a>
-            )}
+          )}
+          {hasPrice && (
+            <span className="ml-auto font-mono text-[0.72rem] text-ink-soft">
+              {book.pricePhysical}
+            </span>
+          )}
         </div>
       </div>
-    </div>
+    </article>
   );
 };

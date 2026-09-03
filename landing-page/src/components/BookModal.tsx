@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { X, Book as BookIcon, Tablet, Check } from 'lucide-react';
-import type { Book } from '../data/booksData';
+import { bookWhatsappUrl, type Book } from '../data/booksData';
 
 interface BookModalProps {
   book: Book;
@@ -59,53 +59,44 @@ export const BookModal: React.FC<BookModalProps> = ({ book, onClose }) => {
               </h3>
 
               <div className="grid gap-4">
-                {/* Physical Option */}
-                {book.buyLinkPhysical && (
-                  <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-100 hover:border-primary/20 hover:shadow-md transition-all">
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 bg-primary/10 text-primary rounded-lg">
-                        <BookIcon className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <div className="font-bold text-text text-lg">Livro Físico</div>
-                        <div className="text-sm text-text/60">Capa comum, papel padrão</div>
-                      </div>
+                <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-100">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 bg-primary/10 text-primary rounded-lg">
+                      <BookIcon className="w-6 h-6" />
                     </div>
-                    <div className="text-right">
-                      <div className="text-2xl font-bold text-primary">{book.pricePhysical}</div>
-                      <a 
-                        href={book.buyLinkPhysical}
-                        className="inline-block mt-1 text-sm font-bold text-white bg-primary px-4 py-2 rounded-full hover:bg-primary/90 transition-colors"
-                      >
-                        Comprar
-                      </a>
+                    <div>
+                      <div className="font-bold text-text text-lg">Livro Físico</div>
+                      <div className="text-sm text-text/60">Capa comum, papel padrão</div>
                     </div>
                   </div>
-                )}
+                  <div className="text-right">
+                    <div className="text-2xl font-bold text-primary">{book.pricePhysical}</div>
+                  </div>
+                </div>
 
-                {/* E-book Option */}
-                {book.buyLinkEbook && (
-                  <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-100 hover:border-accent/20 hover:shadow-md transition-all">
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 bg-accent/10 text-accent rounded-lg">
-                        <Tablet className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <div className="font-bold text-text text-lg">E-book Digital</div>
-                        <div className="text-sm text-text/60">PDF, EPUB e MOBI</div>
-                      </div>
+                <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-100">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 bg-accent/10 text-accent rounded-lg">
+                      <Tablet className="w-6 h-6" />
                     </div>
-                    <div className="text-right">
-                      <div className="text-2xl font-bold text-accent">{book.priceEbook}</div>
-                      <a 
-                        href={book.buyLinkEbook}
-                        className="inline-block mt-1 text-sm font-bold text-primary border border-primary px-4 py-2 rounded-full hover:bg-primary/5 transition-colors"
-                      >
-                        Comprar
-                      </a>
+                    <div>
+                      <div className="font-bold text-text text-lg">E-book Digital</div>
+                      <div className="text-sm text-text/60">PDF, EPUB e MOBI</div>
                     </div>
                   </div>
-                )}
+                  <div className="text-right">
+                    <div className="text-2xl font-bold text-accent">{book.priceEbook}</div>
+                  </div>
+                </div>
+
+                <a
+                  href={bookWhatsappUrl(book.title)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 block w-full rounded-full bg-primary px-4 py-3 text-center text-sm font-bold text-white transition-colors hover:bg-primary/90"
+                >
+                  Pedir pelo WhatsApp
+                </a>
               </div>
             </div>
 

@@ -9,7 +9,9 @@ import { ThoughtsPage } from './pages/ThoughtsPage';
 import { booksData } from './data/booksData';
 
 function App() {
-  const [currentPage, setCurrentPage] = useState<'home' | 'thoughts'>('home');
+  const [currentPage, setCurrentPage] = useState<'home' | 'thoughts'>(
+    typeof window !== 'undefined' && window.location.hash === '#reflexoes' ? 'thoughts' : 'home'
+  );
   const [isTransitioning, setIsTransitioning] = useState(false);
 
   const featuredBook = booksData.find(book => book.isFeatured) || booksData[0];
@@ -22,6 +24,9 @@ function App() {
     
     setTimeout(() => {
       setCurrentPage(page);
+      if (typeof window !== 'undefined') {
+        history.replaceState(null, '', page === 'thoughts' ? '#reflexoes' : ' ');
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       
       // Wait a bit for scroll to start/happen before fading back in
@@ -32,7 +37,7 @@ function App() {
   };
 
   return (
-    <div className={`min-h-screen bg-secondary font-sans text-text md:pb-0 transition-opacity duration-500 ease-in-out ${
+    <div className={`min-h-screen overflow-x-hidden bg-paper font-serif text-ink transition-opacity duration-500 ease-in-out ${
       isTransitioning ? 'opacity-0' : 'opacity-100'
     }`}>
       {currentPage === 'home' ? (

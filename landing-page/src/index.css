@@ -1,38 +1,158 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  body {
-    @apply font-sans text-text bg-secondary;
+  html {
+    scroll-behavior: smooth;
   }
+
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  body {
+    @apply font-serif text-ink bg-paper;
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+  }
+
+  /* Old-style figures & tight, characterful headings */
+  h1 { font-weight: 400; }
+
+  ::selection {
+    background: theme('colors.oxblood');
+    color: theme('colors.paper');
+  }
+
+  :focus-visible {
+    outline: 2px solid theme('colors.gilt');
+    outline-offset: 3px;
+  }
+
+  /* Faint paper tooth over the whole page */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.035;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@layer components {
+  /* Page container */
+  .wrap {
+    @apply max-w-[72rem] mx-auto px-6 md:px-10;
+  }
+
+  /* The "leaf": a text column with a running margin rail beside it */
+  .leaf {
+    @apply md:grid md:gap-x-8 md:grid-cols-[8.5rem_minmax(0,1fr)] lg:grid-cols-[11rem_minmax(0,1fr)];
+  }
+  .leaf > * {
+    @apply min-w-0;
+  }
+  .leaf > aside {
+    @apply mb-6 md:mb-0;
+  }
+
+  /* Marginalia rail — section labels, folios, cross-references */
+  .rail {
+    @apply font-mono text-[0.7rem] uppercase tracking-rail text-ink-soft;
+  }
+  .rail-sticky {
+    @apply md:sticky md:top-28 md:self-start;
+  }
+
+  /* A cross-reference tag, set like a study-Bible margin note */
+  .ref {
+    @apply font-mono text-[0.68rem] uppercase tracking-[0.14em] text-gilt;
+  }
+
+  /* Primary action — a printed page, not a pill */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-[2px] px-6 py-3
+           font-mono text-[0.72rem] uppercase tracking-[0.16em]
+           transition-colors duration-200;
+  }
+  .btn-solid {
+    @apply btn bg-oxblood text-paper border border-oxblood
+           hover:bg-[#63161f];
+  }
+  .btn-quiet {
+    @apply btn border border-ink/25 text-ink hover:border-ink/60;
+  }
+
+  /* Text link with a moving indicator */
+  .lnk {
+    @apply inline-flex items-center gap-1.5 font-mono text-[0.72rem] uppercase
+           tracking-[0.14em] text-ink border-b border-ink/30 pb-0.5
+           transition-colors hover:text-oxblood hover:border-oxblood;
+  }
+  .lnk svg {
+    @apply transition-transform duration-200;
+  }
+  .lnk:hover svg {
+    transform: translateX(3px);
+  }
+
+  /* Hairline divider between bibliography entries */
+  .rule {
+    @apply border-0 border-t border-ink/15;
+  }
+
+  /* Drop cap for opening paragraphs */
+  .dropcap::first-letter {
+    float: left;
+    font-family: theme('fontFamily.serif');
+    font-weight: 500;
+    font-size: 3.9em;
+    line-height: 0.78;
+    padding-right: 0.08em;
+    margin-top: 0.06em;
+    color: theme('colors.oxblood');
   }
 }
 
 @layer utilities {
-  .bg-grain {
-    position: relative;
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .bg-grain::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 50;
-    opacity: 0.04;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
   }
-  
-  .shadow-soft-paper {
-    box-shadow: 
-      0 4px 6px -1px rgba(0, 0, 0, 0.02),
-      0 20px 40px -4px rgba(60, 40, 30, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
+  .reveal { opacity: 1; transform: none; }
 }

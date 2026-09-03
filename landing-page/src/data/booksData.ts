@@ -2,16 +2,25 @@ export interface Book {
   id: number;
   title: string;
   description: string;
-  pricePhysical: string; // Mantido para mostrar valor, mesmo sem checkout direto
-  priceEbook: string;    // Mantido para mostrar valor
+  pricePhysical: string; // Valor de referência; use "R$ ----" quando não houver
+  priceEbook: string;    // Valor de referência
   coverUrl: string;
-  amazonUrl: string; // Link genérico (fallback)
-  buyLinkPhysical?: string; // Novo (Opcional)
-  buyLinkEbook?: string;    // Novo (Opcional)
   samplePdfUrl: string | null;
   format: string; // "eBook Kindle", "Capa Comum", etc
   isFeatured: boolean;
 }
+
+/** Prefixa um arquivo de /public com o base path do Vite (necessário no GitHub Pages). */
+export const asset = (path: string): string => import.meta.env.BASE_URL + path;
+
+/** Número de WhatsApp para pedidos — formato internacional, só dígitos. */
+export const WHATSAPP_NUMBER = '5591985390380';
+
+/** Link do WhatsApp já com a mensagem de interesse preenchida. */
+export const bookWhatsappUrl = (title: string): string => {
+  const message = `Olá! Tenho interesse no livro "${title}". Pode me passar mais informações sobre como adquirir?`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+};
 
 export const booksData: Book[] = [
   {
@@ -20,11 +29,8 @@ export const booksData: Book[] = [
     description: "Entrego este livro a você para que seja lido com a leveza de um café da tarde. Meu desejo é que, preferencialmente ao lado de quem você ama, estas páginas revelem a importância sagrada do casamento diante de Deus. Aproveite cada diálogo aqui como um momento de aconchego e aprofundamento para a sua união.",
     pricePhysical: "R$ 49,90",
     priceEbook: "R$ 24,90",
-    coverUrl: "./casamento.png",
-    amazonUrl: "https://www.amazon.com.br/dp/B0GF38MN2L",
-    buyLinkPhysical: "https://www.amazon.com.br/dp/B0GF38MN2L",
-    buyLinkEbook: "https://www.amazon.com.br/dp/B0GF38MN2L",
-    samplePdfUrl: "/amostra_segredos.pdf",
+    coverUrl: asset("casamento.png"),
+    samplePdfUrl: asset("amostra_segredos.pdf"),
     format: "Capa Comum & Kindle",
     isFeatured: true,
   },
@@ -34,25 +40,19 @@ export const booksData: Book[] = [
     description: "A hermenêutica bíblica busca compreender os princípios da interpretação das Escrituras, reconhecendo a Bíblia como uma coleção de livros sagrados e inspirados que se explicam mutuamente, revelando diferentes aspectos da verdade em harmonia. Inserida no campo da filosofia, a hermenêutica trata da teoria e da prática da interpretação, abrangendo tanto a arte quanto o treino interpretativo, e tradicionalmente se dedica ao estudo de textos escritos, especialmente nas áreas de literatura, religião e direito.",
     pricePhysical: "R$ ----",
     priceEbook: "R$ ----",
-    coverUrl: "./hermeneutica.png",
-    amazonUrl: "https://www.amazon.com.br/dp/B0GF36VN6J",
-    buyLinkPhysical: "https://www.amazon.com.br/dp/B0GF36VN6J",
-    buyLinkEbook: "https://www.amazon.com.br/dp/B0GF36VN6J",
-    samplePdfUrl: "/amostra_hermeneutica.pdf",
+    coverUrl: asset("hermeneutica.png"),
+    samplePdfUrl: asset("amostra_hermeneutica.pdf"),
     format: "Capa Comum",
     isFeatured: false,
   },
   {
     id: 3,
     title: "Redação",
-    description: "O livro sobre redação dissertativa-argumentativa para o Enem apresenta-se como uma obra de leitura simples, mas de resultados complexos, capaz de revelar novas perspectivas a cada releitura e de transformar a forma como o estudante aprende. Ele enfatiza que a repetição é essencial para o aprendizado e que, ao se dedicar seriamente ao estudo, o aluno desenvolverá autoconfiança, motivação e estratégias eficazes, como concentração, leitura eficiente, raciocínio lógico, intuição, anotações inteligentes e técnicas de memorização, tornando-se apto a alcançar melhores resultados com menos esforço.",
+    description: "O livro sobre redação dissertativa-argumentativa para o Enem apresenta-se como uma obra de leitura simples, mas de resultados complexos, capaz de revelar novas perspectivas a cada releitura e de transformar a forma como o estudante aprende. Ele enfatiza que a repetição é essencial para o aprendizado e que, ao se dedicar seriamente ao estudo, o aluno desenvolverá autoconfiança, motivação e estratégias eficazes, como concentração, leitura eficiente, raciocínio lógico, intuição, anotações inteligentes e técnicas de memorização, tornando-se apto a alcançar melhores resultados com menos esforço.",
     pricePhysical: "R$ ----",
     priceEbook: "R$ ----",
-    coverUrl: "./redacao.png",
-    amazonUrl: "https://www.amazon.com.br/dp/B0GG56DTYW",
-    buyLinkPhysical: "https://www.amazon.com.br/dp/B0GG56DTYW",
-    buyLinkEbook: "https://www.amazon.com.br/dp/B0GG56DTYW",
-    samplePdfUrl: "/amostra_redacao.pdf",
+    coverUrl: asset("redacao.png"),
+    samplePdfUrl: asset("amostra_redacao.pdf"),
     format: "Material Didático",
     isFeatured: false,
   },
