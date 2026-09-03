@@ -1,6 +1,6 @@
 import React from 'react';
 import { MessageCircle, ArrowRight } from 'lucide-react';
-import { bookWhatsappUrl, type Book as BookType } from '../data/booksData';
+import { bookWhatsappUrl, priceLabel, type Book as BookType } from '../data/booksData';
 
 interface HeroProps {
   book: BookType;
@@ -78,7 +78,7 @@ export const Hero: React.FC<HeroProps> = ({ book }) => {
             <figcaption className="mt-5 border-t border-ink/15 pt-2 rail text-ink-soft/80">
               {book.format}
               <span className="mx-2 text-gilt">·</span>
-              {book.pricePhysical}
+              {priceLabel(book)}
             </figcaption>
           </figure>
         </div>

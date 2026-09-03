@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MessageCircle, ArrowRight } from 'lucide-react';
-import { bookWhatsappUrl, type Book } from '../data/booksData';
+import { bookWhatsappUrl, priceLabel, type Book } from '../data/booksData';
 
 interface BookCardProps {
   book: Book;
@@ -10,7 +10,7 @@ interface BookCardProps {
 export const BookCard: React.FC<BookCardProps> = ({ book, index = 0 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const isLong = book.description.length > 240;
-  const hasPrice = !book.pricePhysical.includes('--');
+  const prices = priceLabel(book);
   const orderUrl = bookWhatsappUrl(book.title);
 
   return (
@@ -69,9 +69,9 @@ export const BookCard: React.FC<BookCardProps> = ({ book, index = 0 }) => {
               Trecho <ArrowRight className="w-3 h-3" />
             </a>
           )}
-          {hasPrice && (
+          {prices && (
             <span className="ml-auto font-mono text-[0.72rem] text-ink-soft">
-              {book.pricePhysical}
+              {prices}
             </span>
           )}
         </div>

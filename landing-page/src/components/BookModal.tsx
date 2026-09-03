@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { X, Book as BookIcon, Tablet, Check } from 'lucide-react';
-import { bookWhatsappUrl, type Book } from '../data/booksData';
+import { bookWhatsappUrl, hasPhysical, hasEbook, type Book } from '../data/booksData';
 
 interface BookModalProps {
   book: Book;
@@ -59,35 +59,39 @@ export const BookModal: React.FC<BookModalProps> = ({ book, onClose }) => {
               </h3>
 
               <div className="grid gap-4">
-                <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-100">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 bg-primary/10 text-primary rounded-lg">
-                      <BookIcon className="w-6 h-6" />
+                {hasPhysical(book) && (
+                  <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-100">
+                    <div className="flex items-center gap-4">
+                      <div className="p-3 bg-primary/10 text-primary rounded-lg">
+                        <BookIcon className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-text text-lg">Livro Físico</div>
+                        <div className="text-sm text-text/60">Capa comum, papel padrão</div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="font-bold text-text text-lg">Livro Físico</div>
-                      <div className="text-sm text-text/60">Capa comum, papel padrão</div>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-primary">{book.pricePhysical}</div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-primary">{book.pricePhysical}</div>
-                  </div>
-                </div>
+                )}
 
-                <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-100">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 bg-accent/10 text-accent rounded-lg">
-                      <Tablet className="w-6 h-6" />
+                {hasEbook(book) && (
+                  <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-100">
+                    <div className="flex items-center gap-4">
+                      <div className="p-3 bg-accent/10 text-accent rounded-lg">
+                        <Tablet className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-text text-lg">E-book Digital</div>
+                        <div className="text-sm text-text/60">PDF, EPUB e MOBI</div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="font-bold text-text text-lg">E-book Digital</div>
-                      <div className="text-sm text-text/60">PDF, EPUB e MOBI</div>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-accent">{book.priceEbook}</div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-accent">{book.priceEbook}</div>
-                  </div>
-                </div>
+                )}
 
                 <a
                   href={bookWhatsappUrl(book.title)}
