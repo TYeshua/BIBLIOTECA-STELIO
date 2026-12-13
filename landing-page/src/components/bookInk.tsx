@@ -2,17 +2,26 @@ import type { CSSProperties, ReactNode } from 'react';
 
 /*
  * Ferramentas de "escrita à tinta" usadas pelas páginas dos livros 3D.
- * Quando o livro para numa página, a camada de texto ganha a classe .is-drawn e:
+ * Quando a folha assenta numa página, a camada de texto ganha a classe .is-drawn e:
  *  - cada palavra (.b3d-w) aparece em sequência, como se fosse escrita;
  *  - cada traço (.b3d-ink) é desenhado (stroke-dashoffset 1 → 0);
  *  - o grifo (.b3d-hl) passa por cima da frase-chave.
  * --dl = atraso (s), --du = duração (s).
  */
 
-export const STEP = 0.032; // intervalo entre palavras (s)
+export const STEP = 0.032; // intervalo entre palavras (s), na escala das páginas
+/*
+ * Ritmo geral da escrita. As páginas são compostas numa escala "lenta" e tudo
+ * (atrasos e durações) é comprimido aqui: com 0,35 o texto de uma página fica
+ * escrito em menos de 1 s, então quem rola sem parar não vê páginas em branco.
+ */
+export const PACE = 0.35;
 
 export const dl = (s: number, du?: number) =>
-  ({ '--dl': `${s.toFixed(2)}s`, ...(du ? { '--du': `${du}s` } : {}) }) as CSSProperties;
+  ({
+    '--dl': `${(s * PACE).toFixed(3)}s`,
+    ...(du ? { '--du': `${(du * PACE).toFixed(3)}s` } : {}),
+  }) as CSSProperties;
 
 export type Seg = string | { hl: string };
 

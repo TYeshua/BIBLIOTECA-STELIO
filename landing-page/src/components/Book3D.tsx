@@ -46,15 +46,18 @@ interface Book3DProps {
  * está centralizada). No modo foco a câmera passeia da esquerda para a direita
  * e, na virada, acompanha a folha de volta para a esquerda.
  *
- * No modo scroll, a fração rolada na trilha vira q: cada unidade tem 60% de
- * movimento e 40% de pausa. Quando a rolagem para no meio de um movimento, o
+ * No modo scroll, a fração rolada na trilha vira q: cada unidade tem 50% de
+ * movimento e 50% de pausa. Quando a rolagem para no meio de um movimento, o
  * livro se acomoda na parada mais próxima; quando para numa parada, o texto
- * real da página é escrito à tinta.
+ * real da página é escrito à tinta — já quando a folha assenta, sem esperar a
+ * rolagem parar.
  */
 const DWELL0 = 0.3; // pausa inicial com o livro fechado (em unidades)
-const TURN = 0.6; // fração de cada unidade usada para mover
+const TURN = 0.5; // fração de cada unidade usada para mover (o resto é pausa, com o texto escrito)
 const IDLE_MS = 150; // "parou de rolar" depois deste tempo sem eventos
 const SPAN = 0.76; // duração de cada folha dentro da virada (o resto é escalonamento)
+const LAND = 0.05; // a página "assentou" quando falta menos que isto para a parada
+const QUICK = 0.3; // ritmo da escrita quando o leitor ainda está rolando (1 = normal)
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -167,7 +170,6 @@ export function Book3D({ coverUrl, title, spreads, theme = 'casamento', mode = '
     raf: 0,
     idle: 0 as number | undefined,
     tween: null as null | { from: number; t0: number; dur: number },
-    arrive: false, // ao chegar em pt, escreve a página (modo inline)
     lastScrollY: 0,
     scrollDir: 1,
     touching: false,
@@ -175,6 +177,8 @@ export function Book3D({ coverUrl, title, spreads, theme = 'casamento', mode = '
     reduced: false,
     shown: 0,
     drawn: 0,
+    pending: false, // página nova montando; a tinta entra no próximo quadro
+    scrolling: false, // houve rolagem há menos de IDLE_MS
     stop: 0,
     swipeX: 0,
     swipeY: 0,
@@ -278,17 +282,21 @@ export function Book3D({ coverUrl, title, spreads, theme = 'casamento', mode = '
     };
     // a página está parada na parada j: monta (se preciso) e escreve
     settleRef.current = (j: number) => {
-      const f = dimsRef.current?.focus ?? false;
-      const k = spreadOf(j, f);
+      const k = spreadOf(j, dimsRef.current?.focus ?? false);
       if (k < 1) return;
-      const want = f && j % 2 === 1 ? 1 : 2; // no foco, a página direita só escreve ao chegar nela
+      // rolando sem parar: o texto aparece quase de uma vez; parado: escrita no ritmo normal
+      if (!st.drawn) stageRef.current?.style.setProperty('--k', st.scrolling ? String(QUICK) : '1');
+      // as duas páginas de uma vez: no foco, a direita já está escrita quando a câmera chega
+      const want = 2;
       if (st.shown !== k) {
         st.shown = k;
         setShown(k);
+        st.pending = true;
         // monta a página nova sem tinta e só então "escreve"
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
-            if (st.shown === k && st.pt === j && Math.abs(st.pd - st.pt) < 0.01) {
+            st.pending = false;
+            if (st.shown === k && st.pt === j && Math.abs(st.pd - st.pt) < LAND) {
               st.drawn = want;
               setDrawn(want);
             }
@@ -300,13 +308,6 @@ export function Book3D({ coverUrl, title, spreads, theme = 'casamento', mode = '
       }
     };
   }, []);
-
-  /* esconde o texto se o novo alvo vai mexer as folhas */
-  const retarget = (q: number) => {
-    const st = a.current;
-    const { p } = pose(q, dimsRef.current?.focus ?? false);
-    if (p % 1 !== 0 || p !== st.shown) hideRef.current();
-  };
 
   /* ---------- laço: suaviza q, avisa quando chega ---------- */
   const loopRef = useRef<FrameRequestCallback>(() => {});
@@ -328,9 +329,17 @@ export function Book3D({ coverUrl, title, spreads, theme = 'casamento', mode = '
         if (t >= 1) st.tween = null;
       } else {
         // rolagem: suavização exponencial, dá inércia mesmo com rolagem aos trancos
-        st.pd = st.reduced || Math.abs(diff) < 0.0004 ? st.pt : st.pd + diff * (1 - Math.exp(-dt / 110));
+        st.pd = st.reduced || Math.abs(diff) < 0.0004 ? st.pt : st.pd + diff * (1 - Math.exp(-dt / 80));
       }
       paintRef.current(st.pd, now);
+
+      // apaga o texto só quando as folhas de fato saem do lugar (não quando a rolagem pede):
+      // assim a página continua escrita durante toda a pausa
+      if (st.drawn) {
+        const { p } = pose(st.pd, dimsRef.current?.focus ?? false);
+        const k = Math.round(p);
+        if (Math.abs(p - k) > LAND || k !== st.shown) hideRef.current();
+      }
 
       const nearest = Math.round(st.pd);
       if (nearest !== st.stop) {
@@ -339,9 +348,9 @@ export function Book3D({ coverUrl, title, spreads, theme = 'casamento', mode = '
       }
 
       const moving = st.pd !== st.pt;
-      if (!moving && st.arrive) {
-        st.arrive = false;
-        settleRef.current(st.pt);
+      // escreve assim que a folha assenta numa parada, sem esperar a rolagem parar
+      if (Number.isInteger(st.pt) && Math.abs(st.pd - st.pt) < LAND && st.drawn < 2) {
+        if (st.pt > 0 && !st.pending) settleRef.current(st.pt);
       }
       const floating = st.visible && !st.reduced && st.pd < 1;
       if (moving || floating) st.raf = requestAnimationFrame((t) => loopRef.current(t));
@@ -401,6 +410,7 @@ export function Book3D({ coverUrl, title, spreads, theme = 'casamento', mode = '
     scrollApi.current = { toStop, past };
 
     const onIdle = () => {
+      st.scrolling = false;
       if (st.touching) return;
       if (Math.abs(st.pt - st.pd) > 0.01) {
         // a folha ainda está assentando: espera um pouco
@@ -427,7 +437,6 @@ export function Book3D({ coverUrl, title, spreads, theme = 'casamento', mode = '
       if (q !== st.pt) {
         st.pt = q;
         st.tween = null;
-        retarget(q);
         kick();
       }
     };
@@ -436,6 +445,7 @@ export function Book3D({ coverUrl, title, spreads, theme = 'casamento', mode = '
       const y = window.scrollY;
       if (y !== st.lastScrollY) st.scrollDir = y > st.lastScrollY ? 1 : -1;
       st.lastScrollY = y;
+      st.scrolling = true;
       update();
       window.clearTimeout(st.idle);
       st.idle = window.setTimeout(onIdle, IDLE_MS);
@@ -480,8 +490,6 @@ export function Book3D({ coverUrl, title, spreads, theme = 'casamento', mode = '
     const panOnly = focus && pose(target, true).p === pose(st.pd, true).p;
     st.tween = { from: st.pd, t0: performance.now(), dur: panOnly ? 620 : Math.min(2200, 1050 * Math.pow(span, 0.55)) };
     st.pt = target;
-    st.arrive = true;
-    retarget(target);
     kick();
   };
 

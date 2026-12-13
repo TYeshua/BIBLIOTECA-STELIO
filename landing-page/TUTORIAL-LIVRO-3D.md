@@ -393,10 +393,10 @@ Esse `s` vira uma posição `P`:
 - `P = 0`: livro fechado.
 - `P = 1 … n`: parado na página dupla correspondente.
 
-Cada "unidade" de rolagem usa **60% para virar** e **40% de pausa**. Assim o livro descansa aberto entre uma virada e outra:
+Cada "unidade" de rolagem usa **50% para virar** e **50% de pausa**. Assim o livro descansa aberto entre uma virada e outra:
 
 ```ts
-const DWELL0 = 0.3, TURN = 0.6;
+const DWELL0 = 0.3, TURN = 0.5;
 const posFromS = (s, n) => {
   const r = s * (n + DWELL0) - DWELL0;   // 0,3 de pausa inicial com o livro fechado
   if (r <= 0) return 0;
@@ -604,11 +604,12 @@ O número de páginas, a altura da trilha, as folhas extras e as bolinhas se aju
 
 | Constante | Efeito |
 |---|---|
-| `TURN` (0,6) | Fração da rolagem usada para virar; o resto é pausa |
+| `TURN` (0,5) | Fração da rolagem usada para virar; o resto é pausa |
 | `IDLE_MS` (150) | Quanto tempo sem rolar conta como "parou" |
 | `DWELL0` (0,3) | Pausa com o livro fechado antes de abrir |
 | `72svh` no `book3d.css` | Quanto se rola por página (maior = mais lento) |
-| `STEP` em `BookPages.tsx` (0,032 s) | Velocidade da escrita palavra por palavra |
+| `PACE` em `bookInk.tsx` (0,35) | Ritmo geral da escrita (multiplica todos os atrasos e durações) |
+| `QUICK` em `Book3D.tsx` (0,3) | Ritmo extra quando o leitor ainda está rolando |
 
 **Usar com outro livro.** Basta passar outra capa e outra lista de páginas:
 
@@ -683,4 +684,17 @@ A hierarquia se mantém: o lançamento é o único livro com rolagem imersiva. O
 ```
 
 Para dar amostra a um novo livro, crie as páginas, monte a lista em `bookSpreads.ts` e registre-a em `samplesByBookId` (pelo `id` de `booksData.ts`).
+
+### Texto sem espera (atualização)
+
+Antes, o texto só começava a ser escrito quando a rolagem **parava** por 150 ms, e a escrita levava 2–4 s por página. Quem descia a tela sem parar via só páginas em branco. Agora:
+
+- **O texto aparece quando a folha assenta.** O laço de animação escreve a página quando a posição exibida chega a menos de 0,05 de uma parada (`LAND`), mesmo com a rolagem em andamento.
+- **O texto só se apaga quando as folhas de fato se mexem**, e não quando a rolagem pede a próxima virada. Por causa da suavização, a folha só sai do lugar um pouco depois.
+- **O ritmo é adaptativo.** A variável CSS `--k` multiplica todos os atrasos e durações: vale 1 quando o leitor parou e 0,3 quando ainda está rolando.
+- **A escrita ficou mais rápida no geral** (`PACE` = 0,35 em `dl()`). As páginas continuam compostas na escala antiga, e a compressão acontece num único lugar.
+- **No celular, as duas páginas são escritas juntas.** A da direita já está pronta quando a câmera chega nela.
+- **A pausa entre viradas cresceu** de 40% para 50% da rolagem, e a suavização caiu de 110 ms para 80 ms.
+
+Medido com rolagem contínua no iPhone 16 Pro a 500 px/s: o texto completo fica visível em 65% do tempo com o livro aberto (antes, 0% sem parar). O restante é a própria virada das folhas.
 

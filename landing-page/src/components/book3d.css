@@ -100,11 +100,11 @@
 }
 /* uma página por vez: cada parada é um passo menor (metade delas só desliza a câmera) */
 .b3d-track.is-focus {
-  --unit: 46vh;
+  --unit: 50vh;
 }
 @supports (height: 1svh) {
   .b3d-track.is-focus {
-    --unit: 46svh;
+    --unit: 50svh;
   }
 }
 .b3d-sticky {
@@ -735,7 +735,8 @@
   fill: var(--b3d-accent);
 }
 
-/* escrita: palavras, elementos e grifo (apagam rápido ao voltar a folhear) */
+/* escrita: palavras, elementos e grifo (apagam rápido ao voltar a folhear).
+   --k (no palco, definido pelo JS) acelera tudo quando o leitor ainda está rolando */
 .b3d-w,
 .b3d-fade {
   opacity: 0;
@@ -744,7 +745,7 @@
 .b3d-content.is-drawn .b3d-w,
 .b3d-content.is-drawn .b3d-fade {
   opacity: 1;
-  transition: opacity 0.45s ease var(--dl, 0s);
+  transition: opacity 0.22s ease calc(var(--dl, 0s) * var(--k, 1));
 }
 .b3d-hl {
   color: inherit;
@@ -753,7 +754,7 @@
 }
 .b3d-content.is-drawn .b3d-hl {
   background-size: 100% 0.5em;
-  transition: background-size var(--du, 0.9s) cubic-bezier(0.5, 0.05, 0.25, 1) var(--dl, 0s);
+  transition: background-size calc(var(--du, 0.45s) * var(--k, 1)) cubic-bezier(0.5, 0.05, 0.25, 1) calc(var(--dl, 0s) * var(--k, 1));
 }
 
 /* ---------- desenhos à tinta ---------- */
@@ -774,7 +775,7 @@
 }
 .b3d-content.is-drawn .b3d-ink {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset var(--du, 1s) cubic-bezier(0.5, 0.05, 0.25, 1) var(--dl, 0s);
+  transition: stroke-dashoffset calc(var(--du, 0.5s) * var(--k, 1)) cubic-bezier(0.5, 0.05, 0.25, 1) calc(var(--dl, 0s) * var(--k, 1));
 }
 .c-ink { stroke: var(--b3d-ink-line); }
 .c-ox { stroke: var(--b3d-accent); }
@@ -860,7 +861,7 @@
 }
 .b3d-content.is-drawn .b3d-tfade {
   fill-opacity: 1;
-  transition: fill-opacity 0.45s ease var(--dl, 0s);
+  transition: fill-opacity 0.22s ease calc(var(--dl, 0s) * var(--k, 1));
 }
 
 /* =====================================================================
@@ -970,7 +971,7 @@
 }
 .b3d-content.is-drawn .b3d-strike {
   transform: scaleX(1) rotate(-4deg);
-  transition: transform var(--du, 0.35s) cubic-bezier(0.5, 0.05, 0.25, 1) var(--dl, 0s);
+  transition: transform calc(var(--du, 0.35s) * var(--k, 1)) cubic-bezier(0.5, 0.05, 0.25, 1) calc(var(--dl, 0s) * var(--k, 1));
 }
 .b3d-handw {
   display: inline-block;
@@ -983,7 +984,7 @@
 }
 .b3d-content.is-drawn .b3d-handw {
   clip-path: inset(-20% -5% -20% 0);
-  transition: clip-path var(--du, 0.6s) cubic-bezier(0.45, 0.05, 0.35, 1) var(--dl, 0s);
+  transition: clip-path calc(var(--du, 0.6s) * var(--k, 1)) cubic-bezier(0.45, 0.05, 0.35, 1) calc(var(--dl, 0s) * var(--k, 1));
 }
 .b3d-handw.is-note {
   transform: rotate(-4deg);
