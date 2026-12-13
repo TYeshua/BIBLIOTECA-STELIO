@@ -1,0 +1,1016 @@
+/* ==========================================================
+   Livro 3D — CSS 3D + SVG, sem imagens extras além da capa
+   ========================================================== */
+
+/* ---------- temas: cada livro tem papel, tinta e encadernação próprios ---------- */
+.b3d {
+  --b3d-band: #7f2527; /* capa dura: contracapa, lombada, filetes nas bordas */
+  --b3d-spine-a: #6a1c20;
+  --b3d-spine-b: #8a2c2f;
+  --b3d-paper: #fbf6ec;
+  --b3d-paper-back: #f8f1e4;
+  --b3d-paper-in: #efe4d0; /* verso da capa */
+  --b3d-gutter: 70, 45, 25; /* sombra do vinco (r, g, b) */
+  --b3d-fore-a: #f7f0e2; /* bordas das folhas */
+  --b3d-fore-b: #e3d6bf;
+  --b3d-top-a: #e9dfcb;
+  --b3d-top-b: #f6efe1;
+  --b3d-bot-a: #e2d6c0;
+  --b3d-bot-b: #d6c9b0;
+  --b3d-ink: #26201a;
+  --b3d-ink-line: #3b2c22;
+  --b3d-ink-soft: #6b5d4f;
+  --b3d-ink-faint: #8a7c6c;
+  --b3d-accent: #7b1e28;
+  --b3d-accent-soft: rgba(123, 30, 40, 0.45);
+  --b3d-gilt: #b08542;
+  --b3d-hl: rgba(176, 133, 66, 0.34);
+  --b3d-hint: #7b1e28;
+  --b3d-glow-a: rgba(176, 133, 66, 0.26);
+  --b3d-glow-b: rgba(123, 30, 40, 0.09);
+}
+
+/* Hermenêutica: Bíblia de estudo — velino, bordas douradas, rubricas em vermelho */
+.b3d-theme-hermeneutica {
+  --b3d-band: #5b1c17;
+  --b3d-spine-a: #3f1310;
+  --b3d-spine-b: #7a2a20;
+  --b3d-paper: #f8efdc;
+  --b3d-paper-back: #f3e8d1;
+  --b3d-paper-in: #e8d9b8;
+  --b3d-gutter: 92, 58, 22;
+  --b3d-fore-a: #e9c972;
+  --b3d-fore-b: #b9883a;
+  --b3d-top-a: #c99a45;
+  --b3d-top-b: #eccf82;
+  --b3d-bot-a: #c08d3a;
+  --b3d-bot-b: #a87a30;
+  --b3d-ink: #2b1f16;
+  --b3d-ink-line: #3a2a1d;
+  --b3d-ink-soft: #6e5a45;
+  --b3d-ink-faint: #94806a;
+  --b3d-accent: #9a2b1f;
+  --b3d-accent-soft: rgba(154, 43, 31, 0.42);
+  --b3d-gilt: #b5842e;
+  --b3d-hint: #9a2b1f;
+  --b3d-glow-a: rgba(201, 160, 74, 0.3);
+  --b3d-glow-b: rgba(154, 43, 31, 0.1);
+}
+
+/* Redação: folha de redação pautada, caneta vermelha do professor, marca-texto amarelo */
+.b3d-theme-redacao {
+  --b3d-band: #161518;
+  --b3d-spine-a: #0c0b0d;
+  --b3d-spine-b: #2c2a30;
+  --b3d-paper: #fdfdf9;
+  --b3d-paper-back: #f6f6f0;
+  --b3d-paper-in: #ecece6;
+  --b3d-gutter: 40, 44, 56;
+  --b3d-fore-a: #f7f7f2;
+  --b3d-fore-b: #d8d8d0;
+  --b3d-top-a: #e9e9e2;
+  --b3d-top-b: #f8f8f3;
+  --b3d-bot-a: #e2e2da;
+  --b3d-bot-b: #d2d2c9;
+  --b3d-ink: #1e2126;
+  --b3d-ink-line: #2a2e35;
+  --b3d-ink-soft: #565d68;
+  --b3d-ink-faint: #8b929c;
+  --b3d-accent: #c4302b;
+  --b3d-accent-soft: rgba(196, 48, 43, 0.4);
+  --b3d-gilt: #d9a514;
+  --b3d-hl: rgba(247, 201, 38, 0.55);
+  --b3d-rule: rgba(64, 104, 160, 0.2);
+  --b3d-hint: #c4302b;
+  --b3d-glow-a: rgba(230, 180, 34, 0.22);
+  --b3d-glow-b: rgba(22, 21, 24, 0.08);
+}
+
+/* ---------- modo scroll: trilha alta + palco preso na tela ---------- */
+.b3d-track {
+  --unit: 72vh;
+  position: relative;
+  height: calc(100vh - 4rem + var(--units) * var(--unit));
+  height: calc(100svh - 4rem + var(--units) * var(--unit));
+}
+@supports (height: 1svh) {
+  .b3d-track {
+    --unit: 72svh;
+  }
+}
+/* uma página por vez: cada parada é um passo menor (metade delas só desliza a câmera) */
+.b3d-track.is-focus {
+  --unit: 46vh;
+}
+@supports (height: 1svh) {
+  .b3d-track.is-focus {
+    --unit: 46svh;
+  }
+}
+.b3d-sticky {
+  position: sticky;
+  top: 4rem;
+  height: calc(100vh - 4rem);
+  height: calc(100svh - 4rem);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- modo inline: no fluxo da página, folheado por toque ---------- */
+.b3d-inline {
+  display: flex;
+  flex-direction: column;
+}
+.b3d-inline .b3d-stage {
+  flex: 0 0 auto;
+  height: clamp(420px, 76vh, 620px);
+  height: clamp(420px, 76svh, 620px);
+  touch-action: pan-y; /* rolar continua com o dedo; arrastar para o lado folheia */
+}
+@media (min-width: 768px) {
+  .b3d-inline .b3d-stage {
+    height: 520px;
+  }
+}
+
+.b3d-stage {
+  --fs: calc(var(--pw, 260px) * 0.062); /* corpo do texto: acompanha a largura da página */
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  perspective-origin: 50% 42%;
+}
+/* página dupla estreita: letra um pouco maior para continuar legível */
+.b3d-stage.is-narrow {
+  --fs: calc(var(--pw, 200px) * 0.07);
+}
+/* celular em pé: uma página ocupa a largura da tela, então a letra é proporcionalmente menor */
+.b3d-stage.is-focus {
+  --fs: calc(var(--pw, 330px) * 0.052);
+}
+.b3d-stage:focus-visible {
+  outline: 2px solid var(--b3d-gilt);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* halo atrás do livro */
+.b3d-glow {
+  position: absolute;
+  inset: 2% -4%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--b3d-glow-a), var(--b3d-glow-b) 58%, transparent 100%);
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.b3d-stage.is-open:not(.is-focus) .b3d-glow {
+  transform: scaleX(1.25);
+}
+
+/* sombra no "chão" (centralizada pelo JS na pegada do livro) */
+.b3d-shadow {
+  position: absolute;
+  left: 50%;
+  height: 30px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(38, 32, 26, 0.34), rgba(38, 32, 26, 0));
+  filter: blur(5px);
+}
+
+.b3d-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+}
+.b3d-book {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+}
+
+.b3d-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* ---------- miolo ---------- */
+.b3d-page-right {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(var(--b3d-gutter), 0.24),
+      rgba(var(--b3d-gutter), 0.07) 5%,
+      rgba(var(--b3d-gutter), 0) 13%
+    ),
+    var(--b3d-paper);
+}
+/* páginas com texto, por cima das pilhas de folhas */
+.b3d-content {
+  background: transparent;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+/* uma página por vez: a vizinha, que aparece na borda da tela, fica apagada */
+.b3d-stage.is-at-l .b3d-content.is-right,
+.b3d-stage.is-at-r .b3d-content.is-left {
+  opacity: 0.15;
+}
+.b3d-backcover {
+  background: var(--b3d-band);
+}
+
+.b3d-edge {
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.b3d-edge-right {
+  left: 100%;
+  top: 0;
+  height: 100%;
+  transform-origin: 0 50%;
+  background:
+    linear-gradient(
+      90deg,
+      var(--b3d-band) 0 1.5px,
+      transparent 1.5px calc(100% - 1.5px),
+      var(--b3d-band) calc(100% - 1.5px)
+    ),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.08)),
+    repeating-linear-gradient(90deg, var(--b3d-fore-a) 0 1px, var(--b3d-fore-b) 1px 2px);
+}
+.b3d-edge-top,
+.b3d-edge-bottom {
+  left: 0;
+  width: 100%;
+  transform-origin: 50% 0;
+}
+.b3d-edge-top {
+  top: 0;
+  background:
+    linear-gradient(
+      180deg,
+      var(--b3d-band) 0 1.5px,
+      transparent 1.5px calc(100% - 1.5px),
+      var(--b3d-band) calc(100% - 1.5px)
+    ),
+    linear-gradient(180deg, var(--b3d-top-a), var(--b3d-top-b));
+}
+.b3d-edge-bottom {
+  top: 100%;
+  background:
+    linear-gradient(
+      180deg,
+      var(--b3d-band) 0 1.5px,
+      transparent 1.5px calc(100% - 1.5px),
+      var(--b3d-band) calc(100% - 1.5px)
+    ),
+    linear-gradient(180deg, var(--b3d-bot-a), var(--b3d-bot-b));
+}
+.b3d-spine {
+  left: 0;
+  top: 0;
+  height: 100%;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--b3d-spine-a), var(--b3d-spine-b) 45%, var(--b3d-spine-a));
+}
+
+/* ---------- folhas (capa + páginas soltas) ---------- */
+.b3d-leaf {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+.b3d-seg {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+}
+.b3d-seg-a {
+  left: 0;
+  width: 50%;
+}
+.b3d-seg-b {
+  left: calc(100% - 0.5px);
+  width: calc(100% + 0.5px);
+}
+
+.b3d-front {
+  background:
+    linear-gradient(90deg, rgba(var(--b3d-gutter), 0.16), rgba(var(--b3d-gutter), 0) 26%),
+    var(--b3d-paper);
+}
+.b3d-seg-b > .b3d-front {
+  background: var(--b3d-paper);
+}
+.b3d-back {
+  transform: rotateY(180deg);
+  background:
+    linear-gradient(270deg, rgba(var(--b3d-gutter), 0.2), rgba(var(--b3d-gutter), 0) 26%),
+    var(--b3d-paper-back);
+}
+.b3d-seg-b > .b3d-back {
+  background: var(--b3d-paper-back);
+}
+
+/* a face de baixo some de vez (reforço para motores que ignoram backface-visibility) */
+.b3d-leaf:not([data-side='b']) .b3d-back,
+.b3d-leaf[data-side='b'] .b3d-front {
+  visibility: hidden;
+}
+
+.b3d-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #2a1a12;
+  opacity: var(--sh, 0);
+}
+
+/* capa: a imagem real, numa folha inteira e rígida */
+.b3d-leaf.is-cover .b3d-seg-a {
+  width: 100%;
+}
+.b3d-leaf.is-cover .b3d-front {
+  background-color: var(--b3d-band);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+/* brilho de laminação */
+.b3d-leaf.is-cover .b3d-front::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0) 36%,
+    rgba(0, 0, 0, 0) 72%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+}
+/* vinco da lombada */
+.b3d-leaf.is-cover .b3d-seg-a > .b3d-front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.32) 0,
+    rgba(255, 255, 255, 0.2) 1.3%,
+    rgba(0, 0, 0, 0.12) 3%,
+    rgba(0, 0, 0, 0) 6%
+  );
+}
+.b3d-leaf.is-cover .b3d-back {
+  background:
+    linear-gradient(270deg, rgba(var(--b3d-gutter), 0.18), rgba(var(--b3d-gutter), 0) 13%),
+    var(--b3d-paper-in);
+}
+
+/* ---------- bilhete manuscrito ("abra-me") ---------- */
+.b3d-hint {
+  position: absolute;
+  pointer-events: none;
+  font-family: 'Caveat', cursive;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--b3d-hint);
+  white-space: nowrap;
+  transform: rotate(-6deg);
+  transition: opacity 0.35s ease;
+}
+.b3d-stage:not(.is-open) .b3d-hint {
+  transition-delay: 1.3s;
+}
+.b3d-stage.is-open .b3d-hint {
+  opacity: 0;
+}
+.b3d-hint-text {
+  display: inline-block;
+  clip-path: inset(0 100% 0 0);
+  animation: b3d-write 3.8s ease-in-out infinite;
+}
+.b3d-hint-arrow {
+  position: absolute;
+  left: 58%;
+  top: 78%;
+  width: 1.5em;
+  height: 1.75em;
+  stroke: var(--b3d-hint);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.b3d-hint-arrow path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: b3d-arrow 3.8s ease-in-out infinite;
+}
+.b3d-hint-arrow .b3d-hint-head {
+  animation-name: b3d-arrow-head;
+}
+@keyframes b3d-write {
+  0% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  28%, 80% { clip-path: inset(0 0 0 0); opacity: 1; }
+  94%, 100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+@keyframes b3d-arrow {
+  0%, 26% { stroke-dashoffset: 1; opacity: 1; }
+  46%, 80% { stroke-dashoffset: 0; opacity: 1; }
+  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes b3d-arrow-head {
+  0%, 45% { stroke-dashoffset: 1; opacity: 1; }
+  54%, 80% { stroke-dashoffset: 0; opacity: 1; }
+  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+/* ---------- legenda e controles abaixo do livro ---------- */
+.b3d-meta {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 3.4rem;
+  padding-bottom: 0.75rem;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #5b5044;
+}
+.b3d-meta-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  height: 2.4rem; /* fixo: a legenda muda, o palco não */
+  min-width: 0;
+  text-align: center;
+}
+.b3d-side {
+  color: #8a7c6c;
+}
+.b3d-cue {
+  animation: b3d-cue 2.2s ease-in-out infinite;
+}
+@keyframes b3d-cue {
+  0%, 100% { transform: translateY(0); opacity: 0.65; }
+  50% { transform: translateY(4px); opacity: 1; }
+}
+.b3d-dots {
+  display: flex;
+  gap: 0.4rem;
+}
+.b3d-dots i {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: rgba(38, 32, 26, 0.18);
+  transition: background 0.3s, transform 0.3s;
+}
+.b3d-dots i.is-on {
+  background: var(--b3d-accent);
+  transform: scale(1.3);
+}
+/* atalho para quem quer ir direto à compra (a amostra ocupa várias telas no celular) */
+.b3d-skip {
+  padding: 0.35rem 0.6rem;
+  font: inherit;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8a7c6c;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(38, 32, 26, 0.25);
+  text-underline-offset: 0.3em;
+  transition: color 0.2s;
+}
+@media (hover: hover) {
+  .b3d-skip:hover {
+    color: #7b1e28;
+  }
+}
+
+.b3d-inline .b3d-meta {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0 0;
+}
+.b3d-inline .b3d-meta-mid {
+  flex: 1 1 auto;
+  letter-spacing: 0.1em; /* cabe entre os dois botões numa linha só */
+}
+.b3d-nav {
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem; /* alvo de toque de 44 px */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.4rem;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #26201a;
+  background: transparent;
+  border: 1px solid rgba(38, 32, 26, 0.2);
+  border-radius: 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+/* só com mouse: no iPhone o :hover fica "preso" depois do toque */
+@media (hover: hover) {
+  .b3d-nav:hover:not(:disabled) {
+    color: var(--b3d-accent);
+    border-color: var(--b3d-accent);
+  }
+}
+.b3d-nav:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.b3d-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ---------- páginas com trechos reais ---------- */
+.b3d-pg {
+  --lh: calc(var(--fs) * 1.36);
+  position: absolute;
+  inset: 0;
+  padding: 11% 10% 13%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: var(--fs);
+  line-height: 1.36;
+  color: var(--b3d-ink);
+  text-align: left;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.b3d-stage.is-narrow .b3d-pg {
+  padding: 10% 9% 12%;
+  line-height: 1.3;
+}
+.b3d-stage.is-focus .b3d-pg {
+  line-height: 1.42;
+}
+.b3d-pg p,
+.b3d-pg h3,
+.b3d-pg ul {
+  margin: 0;
+}
+.b3d-pg-kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.5em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--b3d-ink-soft);
+}
+.b3d-pg-kicker.is-center {
+  text-align: center;
+}
+.b3d-pg-rule {
+  width: 38%;
+  height: 0.3em;
+  overflow: visible;
+  margin-top: -0.2em;
+}
+.b3d-pg-rule.is-short {
+  width: 22%;
+}
+.b3d-pg-rule .b3d-ink {
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+.b3d-pg-body {
+  font-size: 1em;
+}
+.b3d-pg-body.is-small {
+  font-size: 0.86em;
+}
+.b3d-pg-lead {
+  font-size: 1.1em;
+  line-height: 1.32;
+}
+.b3d-pg-quote {
+  font-style: italic;
+  font-size: 1.28em;
+  line-height: 1.22;
+  color: var(--b3d-accent);
+}
+.b3d-pg-quote.is-small {
+  font-size: 1.06em;
+}
+.b3d-pg-question {
+  font-style: italic;
+  font-size: 1.32em;
+  line-height: 1.18;
+  color: var(--b3d-accent);
+}
+.b3d-pg-sign {
+  font-style: italic;
+  font-size: 0.82em;
+  color: var(--b3d-ink-soft);
+  text-align: right;
+}
+.b3d-pg.is-opener {
+  padding-top: 18%;
+}
+.b3d-pg-chapter {
+  font-size: 2.5em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--b3d-accent);
+}
+.b3d-pg-chapter.is-md {
+  font-size: 1.9em;
+  line-height: 1.04;
+}
+.b3d-pg-epigraph {
+  font-style: italic;
+  font-size: 1.04em;
+  line-height: 1.3;
+  margin-top: 0.4em !important;
+}
+.b3d-pg-cite {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.5em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--b3d-ink-soft);
+}
+.b3d-pg-dropcap {
+  float: left;
+  font-size: 3.3em;
+  line-height: 0.8;
+  padding: 0.05em 0.08em 0 0;
+  color: var(--b3d-accent);
+}
+.b3d-pg-folio {
+  position: absolute;
+  bottom: 5.5%;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.48em;
+  color: var(--b3d-ink-faint);
+}
+.b3d-pg-folio.is-l { left: 10%; }
+.b3d-pg-folio.is-r { right: 10%; }
+.b3d-pg-art {
+  display: block;
+  margin: auto auto 0;
+  overflow: visible;
+}
+.b3d-pg-art.is-small { width: 44%; }
+.b3d-pg-art.is-scroll { width: 62%; }
+.b3d-pg-art.is-venn { width: 66%; }
+.b3d-pg-art.is-rings { width: 58%; }
+.b3d-pg-art.is-wide { width: 86%; }
+.b3d-pg-art.is-mid { width: 72%; }
+.b3d-pg.is-end {
+  justify-content: center;
+  align-items: center;
+  gap: 0.9em;
+}
+.b3d-pg-art.is-lock,
+.b3d-pg-art.is-end-art {
+  width: 68%;
+  margin: 0;
+}
+.b3d-pg-end {
+  font-style: italic;
+  font-size: 1.3em;
+  color: var(--b3d-accent);
+}
+.b3d-svg-small {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 15px;
+  fill: var(--b3d-ink-line);
+}
+.b3d-svg-small.is-ox {
+  fill: var(--b3d-accent);
+  font-style: italic;
+}
+.b3d-svg-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: var(--b3d-ink-soft);
+}
+.b3d-svg-hand {
+  font-family: 'Caveat', cursive;
+  font-weight: 600;
+  font-size: 17px;
+  fill: var(--b3d-accent);
+}
+
+/* escrita: palavras, elementos e grifo (apagam rápido ao voltar a folhear) */
+.b3d-w,
+.b3d-fade {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.b3d-content.is-drawn .b3d-w,
+.b3d-content.is-drawn .b3d-fade {
+  opacity: 1;
+  transition: opacity 0.45s ease var(--dl, 0s);
+}
+.b3d-hl {
+  color: inherit;
+  background: linear-gradient(var(--b3d-hl), var(--b3d-hl)) no-repeat 0 88% / 0% 0.5em;
+  transition: background-size 0.2s ease;
+}
+.b3d-content.is-drawn .b3d-hl {
+  background-size: 100% 0.5em;
+  transition: background-size var(--du, 0.9s) cubic-bezier(0.5, 0.05, 0.25, 1) var(--dl, 0s);
+}
+
+/* ---------- desenhos à tinta ---------- */
+.b3d-page-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.b3d-ink {
+  fill: none;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.25s ease-in;
+}
+.b3d-content.is-drawn .b3d-ink {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--du, 1s) cubic-bezier(0.5, 0.05, 0.25, 1) var(--dl, 0s);
+}
+.c-ink { stroke: var(--b3d-ink-line); }
+.c-ox { stroke: var(--b3d-accent); }
+.c-ox-soft { stroke: var(--b3d-accent-soft); }
+.c-gilt { stroke: var(--b3d-gilt); }
+.c-line { stroke: rgba(59, 44, 34, 0.26); stroke-width: 3.2; }
+.c-line-soft { stroke: rgba(59, 44, 34, 0.55); stroke-width: 0.9; }
+
+/* =====================================================================
+   Hermenêutica — página de Bíblia de estudo
+   ===================================================================== */
+/* cabeço corrido, como no livro e nas Bíblias de estudo */
+.b3d-runhead {
+  position: absolute;
+  top: 5%;
+  left: 10%;
+  right: 10%;
+  padding-bottom: 0.35em;
+  border-bottom: 3px double rgba(181, 132, 46, 0.55);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.46em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--b3d-ink-faint);
+}
+.b3d-theme-hermeneutica .b3d-stage .b3d-pg {
+  padding-top: 15%;
+}
+.b3d-theme-hermeneutica .b3d-stage .b3d-pg.is-opener {
+  padding-top: 20%;
+}
+/* grifo: sublinhado a lápis vermelho, não marca-texto */
+.b3d-theme-hermeneutica .b3d-hl {
+  background: linear-gradient(var(--b3d-accent), var(--b3d-accent)) no-repeat 0 94% / 0% 0.085em;
+}
+.b3d-theme-hermeneutica .b3d-content.is-drawn .b3d-hl {
+  background-size: 100% 0.085em;
+}
+/* referência cruzada: versículo na margem, com filete dourado */
+.b3d-xref {
+  padding-left: 0.7em;
+  border-left: 1.5px solid var(--b3d-gilt);
+  font-style: italic;
+  font-size: 0.86em;
+  line-height: 1.32;
+  color: var(--b3d-ink-soft);
+}
+.b3d-xref-cite {
+  display: block;
+  margin-bottom: 0.2em;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-style: normal;
+  font-size: 0.62em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--b3d-gilt);
+}
+.b3d-pg-rubric {
+  font-style: italic;
+  font-size: 1.12em;
+  line-height: 1.25;
+  color: var(--b3d-accent);
+}
+.b3d-svg-heb {
+  font-family: 'Times New Roman', 'Arial Hebrew', 'SBL Hebrew', 'Noto Serif Hebrew', serif;
+  font-size: 46px;
+  fill: var(--b3d-ink);
+}
+.b3d-svg-greek {
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-size: 34px;
+  letter-spacing: 0.04em;
+  fill: var(--b3d-ink);
+}
+.b3d-svg-greek .is-vowel {
+  fill: var(--b3d-accent);
+}
+/* <tspan> não aceita opacity: as letras aparecem pelo fill-opacity */
+.b3d-tfade {
+  fill-opacity: 0;
+  transition: fill-opacity 0.2s ease;
+}
+.b3d-content.is-drawn .b3d-tfade {
+  fill-opacity: 1;
+  transition: fill-opacity 0.45s ease var(--dl, 0s);
+}
+
+/* =====================================================================
+   Redação — folha de redação pautada e numerada
+   ===================================================================== */
+/* .b3d-stage na frente: vence a regra de página estreita (.is-narrow) */
+.b3d-stage .b3d-pg.is-sheet {
+  --lh: calc(var(--fs) * 1.5);
+  --top: calc(var(--lh) * 1.6);
+  --gut: calc(7% + 1.5em);
+  padding: var(--top) 8% 0 calc(var(--gut) + 0.6em);
+  gap: 0;
+  line-height: var(--lh);
+  background:
+    linear-gradient(
+        90deg,
+        transparent var(--gut),
+        rgba(196, 48, 43, 0.38) var(--gut),
+        rgba(196, 48, 43, 0.38) calc(var(--gut) + 1px),
+        transparent calc(var(--gut) + 1px)
+      )
+      0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(
+        180deg,
+        transparent 0 calc(var(--lh) - 1px),
+        var(--b3d-rule) calc(var(--lh) - 1px) var(--lh)
+      )
+      0 var(--top) / 100% 100% no-repeat;
+}
+/* numeração das linhas, como na folha oficial */
+.b3d-pg.is-sheet::before {
+  content: '1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 10\A 11\A 12\A 13\A 14\A 15\A 16\A 17\A 18\A 19\A 20\A 21\A 22';
+  position: absolute;
+  top: var(--top);
+  left: 0;
+  width: calc(var(--gut) - 0.45em);
+  white-space: pre;
+  text-align: right;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.42em;
+  line-height: calc(var(--lh));
+  color: rgba(64, 104, 160, 0.5);
+}
+.b3d-pg.is-sheet.is-end {
+  gap: calc(var(--lh) * 0.5);
+}
+.b3d-pg.is-sheet > * {
+  line-height: var(--lh);
+}
+.b3d-pg.is-sheet .b3d-sp {
+  margin-top: var(--lh);
+}
+/* na folha pautada, o desenho vem logo depois do texto */
+.b3d-pg.is-sheet > .b3d-pg-art {
+  margin: var(--lh) 0 0;
+  line-height: 0;
+}
+.b3d-pg.is-sheet .b3d-pg-kicker {
+  color: var(--b3d-ink-soft);
+}
+.b3d-pg.is-sheet .b3d-pg-chapter {
+  font-size: 1.55em;
+  font-weight: 500;
+  line-height: calc(var(--lh) * 2);
+  color: var(--b3d-ink);
+  letter-spacing: -0.015em;
+}
+.b3d-rule-n {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 0.8em;
+  color: var(--b3d-ink);
+}
+/* marca-texto amarelo, a cor do título da capa */
+.b3d-theme-redacao .b3d-hl {
+  background: linear-gradient(var(--b3d-hl), var(--b3d-hl)) no-repeat 0 62% / 0% 0.9em;
+}
+.b3d-theme-redacao .b3d-content.is-drawn .b3d-hl {
+  background-size: 100% 0.9em;
+}
+/* caneta do professor: risca a palavra difícil e escreve a simples */
+.b3d-fixlist {
+  list-style: none;
+  padding: 0;
+}
+.b3d-fixlist li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  white-space: nowrap;
+}
+.b3d-fix-wrong {
+  position: relative;
+  color: var(--b3d-ink-soft);
+}
+.b3d-strike {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 56%;
+  height: 0.11em;
+  border-radius: 1px;
+  background: var(--b3d-accent);
+  transform: scaleX(0) rotate(-4deg);
+  transform-origin: 0 50%;
+  transition: transform 0.2s ease;
+}
+.b3d-content.is-drawn .b3d-strike {
+  transform: scaleX(1) rotate(-4deg);
+  transition: transform var(--du, 0.35s) cubic-bezier(0.5, 0.05, 0.25, 1) var(--dl, 0s);
+}
+.b3d-handw {
+  display: inline-block;
+  font-family: 'Caveat', cursive;
+  font-weight: 600;
+  font-size: 1.32em;
+  color: var(--b3d-accent);
+  clip-path: inset(-20% 100% -20% 0);
+  transition: clip-path 0.2s ease;
+}
+.b3d-content.is-drawn .b3d-handw {
+  clip-path: inset(-20% -5% -20% 0);
+  transition: clip-path var(--du, 0.6s) cubic-bezier(0.45, 0.05, 0.35, 1) var(--dl, 0s);
+}
+.b3d-handw.is-note {
+  transform: rotate(-4deg);
+  transform-origin: 0 100%;
+}
+.b3d-arrow-r {
+  color: var(--b3d-ink-faint);
+  font-size: 0.8em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .b3d-content.is-drawn .b3d-ink,
+  .b3d-content.is-drawn .b3d-w,
+  .b3d-content.is-drawn .b3d-fade,
+  .b3d-content.is-drawn .b3d-hl,
+  .b3d-content.is-drawn .b3d-strike,
+  .b3d-content.is-drawn .b3d-handw,
+  .b3d-glow {
+    transition: none;
+  }
+  .b3d-cue {
+    animation: none;
+  }
+  .b3d-hint-text,
+  .b3d-hint-arrow path {
+    animation: none;
+    clip-path: none;
+    stroke-dashoffset: 0;
+  }
+}

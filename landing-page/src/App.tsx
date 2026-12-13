@@ -37,7 +37,7 @@ function App() {
   };
 
   return (
-    <div className={`min-h-screen overflow-x-hidden bg-paper font-serif text-ink transition-opacity duration-500 ease-in-out ${
+    <div className={`min-h-screen overflow-x-clip bg-paper font-serif text-ink transition-opacity duration-500 ease-in-out ${
       isTransitioning ? 'opacity-0' : 'opacity-100'
     }`}>
       {currentPage === 'home' ? (

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -9,9 +9,12 @@
     scroll-behavior: smooth;
   }
 
+  /* "clip" corta o excesso lateral sem criar um contêiner de rolagem
+     (com "hidden", position: sticky deixa de funcionar) */
   html, body {
     max-width: 100%;
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   section[id] {
